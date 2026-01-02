@@ -1,0 +1,58 @@
+# Environment files
+.env
+.env.local
+.env.*.local
+
+# WordPress
+wp-content/uploads/
+wp-content/upgrade/
+wp-content/backup-*/
+wp-content/plugins/*
+!wp-content/plugins/.gitkeep
+!wp-content/plugins/plugins-demo/
+
+# Database
+db/
+database/
+mysql/
+*.sql
+dump.sql
+
+# Logs
+debug.log
+error_log
+*.log
+
+# OS
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Node/npm
+node_modules/
+package-lock.json
+yarn.lock
+
+# Composer
+vendor/
+composer.lock
+
+# IDEs
+.vscode/
+.idea/
+*.sublime-project
+*.sublime-workspace
+
+# Docker
+.docker/
+docker-compose.override.yml
+
+# Misc
+.cache/
+.tmp/
+temp/
+tmp/

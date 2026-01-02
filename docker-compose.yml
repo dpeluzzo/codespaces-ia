@@ -1,0 +1,87 @@
+services:
+  db:
+    image: mysql:8.0
+    container_name: ${COMPOSE_PROJECT_NAME}-db
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: ${WP_DB_ROOT_PASSWORD}
+      MYSQL_DATABASE: ${WP_DB_NAME}
+      MYSQL_USER: ${WP_DB_USER}
+      MYSQL_PASSWORD: ${WP_DB_PASSWORD}
+    ports:
+      - "3306:3306"
+    volumes:
+      - db_data:/var/lib/mysql
+    networks:
+      - wordpress-network
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-p${WP_DB_ROOT_PASSWORD}"]
+      timeout: 20s
+      retries: 10
+
+  wordpress:
+    image: wordpress:latest
+    container_name: ${COMPOSE_PROJECT_NAME}-wordpress
+    restart: always
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "8080:80"
+    environment:
+      WORDPRESS_DB_HOST: ${WORDPRESS_DB_HOST}
+      WORDPRESS_DB_NAME: ${WORDPRESS_DB_NAME}
+      WORDPRESS_DB_USER: ${WORDPRESS_DB_USER}
+      WORDPRESS_DB_PASSWORD: ${WORDPRESS_DB_PASSWORD}
+      WORDPRESS_DEBUG: ${WORDPRESS_DEBUG}
+      WORDPRESS_DEBUG_LOG: ${WORDPRESS_DEBUG_LOG}
+      ORDPRESS_CONFIG_EXTRA: |
+        $$host = $$_SERVER['HTTP_X_FORWARDED_HOST'] ?? $$_SERVER['HTTP_HOST'];
+        $$host = preg_replace('/:\d+$/', '', $$host);
+
+        // Normalizar server vars para Codespaces
+        $$_SERVER['HTTP_HOST'] = $$host;
+        $$_SERVER['SERVER_NAME'] = $$host;
+        $$_SERVER['HTTPS'] = 'on';
+        $$_SERVER['HTTP_X_FORWARDED_PROTO'] = 'https';
+        $$_SERVER['HTTP_X_FORWARDED_PORT'] = '8080';
+        $$_SERVER['SERVER_PORT'] = 8080;
+
+        // URLs base correctas (sin :puerto extra)
+        define('WP_HOME',    'https://' . $$host);
+        define('WP_SITEURL', 'https://' . $$host);
+    volumes:
+      - wordpress_data:/var/www/html
+      - ./plugins-demo:/var/www/html/wp-content/plugins
+    networks:
+      - wordpress-network
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost/"]
+      timeout: 20s
+      retries: 10
+
+  phpmyadmin:
+    image: phpmyadmin:latest
+    container_name: ${COMPOSE_PROJECT_NAME}-phpmyadmin
+    restart: always
+    depends_on:
+      - db
+    ports:
+      - "8081:80"
+    environment:
+      PMA_HOST: ${PMA_HOST}
+      PMA_USER: ${PMA_USER}
+      PMA_PASSWORD: ${PMA_PASSWORD}
+      PMA_ROOT_PASSWORD: ${PMA_ROOT_PASSWORD}
+    networks:
+      - wordpress-network
+
+volumes:
+  db_data:
+    driver: local
+  wordpress_data:
+    driver: local
+
+networks:
+  wordpress-network:
+    driver: bridge

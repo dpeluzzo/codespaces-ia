@@ -1,0 +1,22 @@
+{
+  "name": "WP Demo (Docker Compose)",
+  "features": {
+    "ghcr.io/devcontainers/features/docker-outside-of-docker:1": {}
+  },
+
+  // 1) Sólo prepara .env en la creación
+  "postCreateCommand": "[ -f .env ] || cp .env.example .env",
+
+  // 2) Al iniciar el Codespace, espera al daemon y levanta Compose
+  "postStartCommand": "bash -lc 'source /usr/local/share/docker-init.sh && for i in {1..10}; do docker version && break || sleep 3; done; for i in {1..3}; do docker compose up -d && break || sleep 5; done'",
+
+
+  "forwardPorts": [8080, 8081],
+  "portsAttributes": {
+    "8080": { "label": "WordPress" },
+    "8081": { "label": "phpMyAdmin" }
+  },
+  "customizations": {
+    "vscode": { "extensions": ["ms-azuretools.vscode-docker"] }
+  }
+}
